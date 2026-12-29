@@ -46,14 +46,27 @@ impl Scenario {
 }
 
 pub struct Suite {
+  /// Empty for suites that require a caller-provided origin.
   pub directory: String,
   pub scenarios: Array[Scenario],
 }
 
 /// Serve the given static directory on a temporary loopback port.
 pub fn suite(directory: String, scenarios: Array[Scenario]) -> Result[Suite, String] {
-  if directory.trim().is_empty() || scenarios.is_empty() {
-    return Err("expected a directory and at least one scenario")
+  if directory.trim().is_empty() {
+    return Err("expected a static directory")
+  }
+  checked_suite(directory, scenarios)
+}
+
+/// Run against an existing server supplied via --base-url or run's baseUrl.
+pub fn external_suite(scenarios: Array[Scenario]) -> Result[Suite, String] {
+  checked_suite("", scenarios)
+}
+
+fn checked_suite(directory: String, scenarios: Array[Scenario]) -> Result[Suite, String] {
+  if scenarios.is_empty() {
+    return Err("expected at least one scenario")
   }
   let mut names: Array[String] = []
   for test in scenarios {

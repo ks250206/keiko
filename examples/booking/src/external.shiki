@@ -1,0 +1,31 @@
+import keiko
+import keiko.{Suite, Scenario, scenario, text, role, label}
+
+fn reserve() -> Scenario {
+  scenario("save and reload")
+    .visit("/")
+    .fill(label("予約名"), "企画会議")
+    .click(role("button", "登録"))
+    .url("/bookings")
+    .visible(text("企画会議"))
+    .visit("/bookings")
+    .visible(text("再訪"))
+    .visible(text("企画会議"))
+}
+
+fn isolated() -> Scenario {
+  scenario("fresh browser, shared bookings")
+    .visit("/bookings")
+    .visible(text("初回"))
+    .visible(text("企画会議"))
+}
+
+/// The caller starts examples/booking/server.mjs and passes its origin.
+pub fn suite() -> Suite {
+  keiko.external_suite([reserve(), isolated()]).unwrap()
+}
+
+/// The next scenario still gets a fresh browser after a failed expectation.
+pub fn failures() -> Suite {
+  keiko.external_suite([reserve().visible(text("未登録")).timeout(2000), isolated()]).unwrap()
+}

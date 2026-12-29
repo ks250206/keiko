@@ -11,12 +11,13 @@ async function main() {
     allowPositionals: true,
     options: {
       suite: { type: "string", default: "suite" },
+      "base-url": { type: "string" },
       output: { type: "string" },
       headed: { type: "boolean" },
     },
   });
   if (positionals.length !== 1) {
-    throw new Error("Usage: node driver/cli.mjs tests.shiki [--suite NAME] [--output DIR] [--headed]");
+    throw new Error("Usage: node driver/cli.mjs tests.shiki [--base-url ORIGIN] [--suite NAME] [--output DIR] [--headed]");
   }
   const temp = await mkdtemp(join(tmpdir(), "keiko-"));
   try {
@@ -25,7 +26,9 @@ async function main() {
     const module = await import(pathToFileURL(file).href);
     const build = module[values.suite];
     if (typeof build !== "function") throw new Error("Missing public suite function " + values.suite);
-    const failures = await run(build(), values);
+    const failures = await run(build(), {
+      baseUrl: values["base-url"], output: values.output, headed: values.headed,
+    });
     return failures ? 1 : 0;
   } finally {
     await rm(temp, { recursive: true, force: true });

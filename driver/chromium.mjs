@@ -5,6 +5,19 @@ import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { serve } from "./fixture.mjs";
 
+// Visit and Url use root-relative paths. Reject input that URL normalization
+// would silently discard, such as a path, credentials, or an empty query.
+function externalOrigin(value) {
+  if (typeof value !== "string" || !/^https?:\/\/[^/?#@\\\s]+\/?$/i.test(value)) {
+    throw new Error("Expected --base-url to be an HTTP(S) origin without credentials, path, query or fragment");
+  }
+  const url = URL.parse(value);
+  if (!url || !url.hostname || /:\/?$/.test(value) || url.port === "0") {
+    throw new Error("Invalid --base-url host or port");
+  }
+  return url.origin;
+}
+
 // Shiki's JS output represents enum cases as { tag, value }.
 function locate(page, { tag, value }) {
   switch (tag) {
@@ -96,8 +109,11 @@ async function runCase(context, origin, scenario, caseNumber, directory) {
   return true;
 }
 
-export async function run(suite, { output = "keiko-results", headed = false } = {}) {
+export async function run(suite, { baseUrl, output = "keiko-results", headed = false } = {}) {
   if (!suite?.scenarios?.length) throw new Error("Expected a nonempty keiko.Suite");
+  if (baseUrl === undefined && !suite.directory?.trim()) {
+    throw new Error("This suite requires --base-url (JavaScript: baseUrl)");
+  }
   let artifacts;
   async function directory() {
     if (!artifacts) {
@@ -106,8 +122,9 @@ export async function run(suite, { output = "keiko-results", headed = false } = 
     }
     return artifacts;
   }
-  const app = await serve(suite.directory);
-  console.log("Serving", app.origin);
+  const app = baseUrl === undefined ? await serve(suite.directory) : null;
+  const origin = app ? app.origin : externalOrigin(baseUrl);
+  console.log(app ? "Serving" : "Using", origin);
   try {
     const browser = await chromium.launch({
       headless: !headed, executablePath: process.env.CHROMIUM_PATH,
@@ -117,7 +134,7 @@ export async function run(suite, { output = "keiko-results", headed = false } = 
       for (const [index, scenario] of suite.scenarios.entries()) {
         const context = await browser.newContext();
         try {
-          if (!await runCase(context, app.origin, scenario, index + 1, directory)) failed++;
+          if (!await runCase(context, origin, scenario, index + 1, directory)) failed++;
         } finally {
           await context.close();
         }
@@ -128,6 +145,6 @@ export async function run(suite, { output = "keiko-results", headed = false } = 
     console.log(suite.scenarios.length - failed, "passed,", failed, "failed");
     return failed;
   } finally {
-    await app.close();
+    if (app) await app.close();
   }
 }
