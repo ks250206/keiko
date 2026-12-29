@@ -1,0 +1,24 @@
+// Optional smoke tests for sibling checkouts. Build the apps before running.
+import keiko
+
+pub fn miyabi() -> keiko.Suite {
+  let title = keiko.label("予約名")
+  let test = keiko.scenario("add to Miyabi")
+    .visit("/")
+    .fill(title, "稽古の予約")
+    .click(keiko.role("button", "予約を追加"))
+    .value(title, "")
+    .value(keiko.label("稽古の予約 の予約名"), "稽古の予約")
+  keiko.suite("../miyabi/dist", [test]).unwrap()
+}
+
+pub fn iroha() -> keiko.Suite {
+  let test = keiko.scenario("open and close Iroha")
+    .visit("/")
+    .click(keiko.role("button", "予約フォームを開く"))
+    .visible(keiko.role("dialog", "新規予約"))
+    .press(keiko.role("button", "閉じる"), "Escape")
+    .click(keiko.role("button", "EN"))
+    .visible(keiko.text("Forms & dialogs"))
+  keiko.suite("../iroha/dist", [test]).unwrap()
+}

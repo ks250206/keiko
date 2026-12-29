@@ -1,0 +1,37 @@
+import keiko.{Suite, Scenario, scenario, role, label, text}
+import keiko
+
+fn register(name: String) -> Scenario {
+  let title = label("予約名")
+  scenario(name)
+    .visit("/")
+    .visible(text("予約はありません"))
+    .click(role("button", "新規予約"))
+    .fill(title, "企画会議")
+    .value(title, "企画会議")
+    .press(title, "Enter")
+    .url("/#bookings")
+    .visible(text("企画会議"))
+}
+
+fn isolated() -> Scenario {
+  scenario("next context starts empty")
+    .visit("/")
+    .visible(text("予約はありません"))
+    .click(role("button", "新規予約"))
+    .value(label("予約名"), "")
+}
+
+pub fn suite() -> Suite {
+  keiko.suite("examples/booking/web", [register("register a booking"), isolated()]).unwrap()
+}
+
+/// Exercise the nonzero exit, each kind of evidence and cleanup after failure.
+pub fn failures() -> Suite {
+  keiko.suite("examples/booking/web", [
+    register("missing confirmation").visible(text("承認済み")).timeout(1200),
+    isolated(),
+    scenario("wrong value").visit("/").click(role("button", "新規予約")).fill(label("予約名"), "朝会").value(label("予約名"), "夕会").timeout(1200),
+    scenario("wrong URL").visit("/").url("/#other").timeout(1200),
+  ]).unwrap()
+}
