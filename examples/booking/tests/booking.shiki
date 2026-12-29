@@ -1,0 +1,9 @@
+import booking
+
+@test fn failure_fixture_runs_an_isolation_check_after_a_failure() {
+  let success = booking.suite()
+  let failure = booking.failures()
+  assert success.scenarios.len() == 2
+  assert failure.scenarios.len() == 4
+  assert failure.scenarios[1].name == success.scenarios[1].name
+}

@@ -1,0 +1,82 @@
+/// Locators use exact accessible names, labels or normalized text.
+pub enum Locator {
+  Role(String, String),
+  Label(String),
+  Text(String),
+}
+
+pub fn role(kind: String, name: String) -> Locator { Role(kind, name) }
+pub fn label(name: String) -> Locator { Label(name) }
+pub fn text(value: String) -> Locator { Text(value) }
+
+/// The browser driver interprets these steps in order, resolving locators afresh.
+pub enum Step {
+  Visit(String),
+  Click(Locator),
+  Fill(Locator, String),
+  Press(Locator, String),
+  Visible(Locator),
+  Value(Locator, String),
+  Url(String),
+}
+
+pub struct Scenario {
+  pub name: String,
+  pub steps: Array[Step],
+  pub timeout_ms: Int,
+}
+
+pub fn scenario(name: String) -> Scenario {
+  Scenario { name, steps: [], timeout_ms: 5000 }
+}
+
+impl Scenario {
+  /// Deadline for each operation, including retries.
+  pub fn timeout(self: Self, ms: Int) -> Self { Scenario { timeout_ms: ms, ..self } }
+
+  fn append(self: Self, step: Step) -> Self { Scenario { steps: self.steps.push(step), ..self } }
+
+  pub fn visit(self: Self, path: String) -> Self { self.append(Visit(path)) }
+  pub fn click(self: Self, target: Locator) -> Self { self.append(Click(target)) }
+  pub fn fill(self: Self, target: Locator, value: String) -> Self { self.append(Fill(target, value)) }
+  pub fn press(self: Self, target: Locator, key: String) -> Self { self.append(Press(target, key)) }
+  pub fn visible(self: Self, target: Locator) -> Self { self.append(Visible(target)) }
+  pub fn value(self: Self, target: Locator, expected: String) -> Self { self.append(Value(target, expected)) }
+  pub fn url(self: Self, path: String) -> Self { self.append(Url(path)) }
+}
+
+pub struct Suite {
+  pub directory: String,
+  pub scenarios: Array[Scenario],
+}
+
+/// Serve the given static directory on a temporary loopback port.
+pub fn suite(directory: String, scenarios: Array[Scenario]) -> Result[Suite, String] {
+  if directory.trim().is_empty() || scenarios.is_empty() {
+    return Err("expected a directory and at least one scenario")
+  }
+  let mut names: Array[String] = []
+  for test in scenarios {
+    if test.name.trim().is_empty() || names.contains(test.name) {
+      return Err("scenario names must be nonempty and unique")
+    }
+    names = names.push(test.name)
+    if test.timeout_ms < 1 || test.timeout_ms > 2147483647 {
+      return Err("expected a positive timeout within timer range")
+    }
+    let Some(Visit(_)) = test.steps.get(0) else {
+      return Err("each scenario must start with visit")
+    }
+    for step in test.steps {
+      match step {
+        Visit(path) | Url(path) => {
+          if !path.starts_with("/") || path.starts_with("//") || path.contains("\\") {
+            return Err("expected a local path starting with /")
+          }
+        },
+        _ => (),
+      }
+    }
+  }
+  Ok(Suite { directory, scenarios })
+}

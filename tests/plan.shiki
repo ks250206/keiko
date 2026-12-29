@@ -1,0 +1,38 @@
+import keiko
+import keiko.{scenario, role, label, text, Step, Locator}
+
+@test fn locators_and_operations_are_typed() {
+  let input = label("予約名")
+  let start = scenario("reserve").visit("/")
+  let test = start.click(role("button", "新規予約")).fill(input, "朝会").value(input, "朝会")
+    .press(input, "Enter").visible(text("朝会")).url("/#list").timeout(700)
+  assert start.steps.len() == 1 && start.timeout_ms == 5000
+  assert test.timeout_ms == 700
+  assert test.steps == [
+    Step.Visit("/"), Step.Click(Locator.Role("button", "新規予約")),
+    Step.Fill(Locator.Label("予約名"), "朝会"), Step.Value(input, "朝会"),
+    Step.Press(input, "Enter"), Step.Visible(Locator.Text("朝会")), Step.Url("/#list"),
+  ]
+}
+
+@test fn reject_empty_and_ambiguous_suites() {
+  let s = scenario("reserve").visit("/")
+  assert keiko.suite("web", [s]).is_ok()
+  assert keiko.suite("", [s]).is_err()
+  assert keiko.suite("web", []).is_err()
+  assert keiko.suite("web", [s, s]).is_err()
+  assert keiko.suite("web", [scenario(" ").visit("/")]).is_err()
+  assert keiko.suite("web", [scenario("empty")]).is_err()
+  assert keiko.suite("web", [scenario("missing visit").visible(text("ready"))]).is_err()
+}
+
+@test fn require_bounded_waits_and_local_paths() {
+  let s = scenario("test").visit("/")
+  for ms in [-1, 0, 2147483648] {
+    assert keiko.suite("web", [s.timeout(ms)]).is_err()
+  }
+  for path in ["https://example.com/", "//example.com", "relative"] {
+    assert keiko.suite("web", [s.visit(path)]).is_err()
+    assert keiko.suite("web", [s.url(path)]).is_err()
+  }
+}

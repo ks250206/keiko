@@ -1,0 +1,12 @@
+{
+  "name": "keiko-driver",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "keiko": "node driver/cli.mjs",
+    "demo": "npm run keiko -- examples/booking/src/lib.shiki",
+    "demo:fail": "npm run keiko -- examples/booking/src/lib.shiki --suite failures",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": { "playwright": "1.66.1" }
+}
