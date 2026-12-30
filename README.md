@@ -4,7 +4,7 @@ Shiki Edition 2026 でブラウザの E2E テストを書くためのライブ�
 
 ## 予約サンプルを実行する
 
-[Shiki CLI 0.14.0](https://github.com/ks250206/shiki-lang/releases/tag/v0.14.0) と [0.14.1](https://github.com/ks250206/shiki-lang/releases/tag/v0.14.1)、Node.js 24、npm、Chromium で動作確認しています。検証スクリプトは Bash を使います。開発・実行とも Python は不要です。
+[Shiki CLI 0.14.1](https://github.com/ks250206/shiki-lang/releases/tag/v0.14.1)、Node.js 24、npm、Chromium で動作確認しています。検証スクリプトは Bash を使います。開発・実行とも Python は不要です。
 
 ```sh
 git clone https://github.com/ks250206/keiko.git
@@ -145,3 +145,7 @@ npm run keiko -- examples/booking/src/related.shiki --suite iroha
 ## CI
 
 `scripts/check.sh` でライブラリと予約サンプルの `shiki fmt --check`、`shiki check`、`shiki lint`、`shiki test` を実行し、ヘッドレス Chromium で CLI の終了コード、JSON と PNG、状態分離、サーバー終了を検証します。[GitHub Actions](.github/workflows/ci.yml) では同梱サンプルの記録を `keiko-evidence` として 7 日間保存します。
+
+## ライセンス
+
+[MIT](LICENSE)。変更点は [CHANGELOG.md](CHANGELOG.md) に記録します。
