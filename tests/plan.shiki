@@ -36,3 +36,14 @@ import keiko.{scenario, role, label, text, Step, Locator}
     assert keiko.suite("web", [s.url(path)]).is_err()
   }
 }
+
+@test fn external_suites_validate_scenarios_without_a_directory() {
+  let s = scenario("reserve").visit("/").url("/bookings")
+  let plan = keiko.external_suite([s]).unwrap()
+  assert plan.directory == "" && plan.scenarios == [s]
+  assert keiko.external_suite([]).is_err()
+  assert keiko.external_suite([s, s]).is_err()
+  assert keiko.external_suite([s.timeout(0)]).is_err()
+  assert keiko.external_suite([s.url("//elsewhere.example")]).is_err()
+  assert keiko.external_suite([scenario("bad").visit("https://elsewhere.example/")]).is_err()
+}
