@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">Keiko の E2E テスト実行構成図</title>
+  <desc id="hero-desc">Shiki で記述したテストスイートを JS モジュールへビルドし、Keiko の Playwright と Chromium ドライバで実行して PASS レポートまたは失敗証跡（JSON とスクリーンショット）を出力する流れ</desc>
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fcfdf8"/>
+      <stop offset="100%" stop-color="#eff3dc"/>
+    </linearGradient>
+    <linearGradient id="keiko-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5c6618"/>
+      <stop offset="100%" stop-color="#7c8b22"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#2c3309" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrow-olive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6f7d1e"/>
+    </marker>
+    <marker id="arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1e7a4f"/>
+    </marker>
+    <marker id="arrow-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b83b24"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="558" height="358" rx="18" fill="url(#bg-grad)" stroke="#d9e0bc" stroke-width="1.5"/>
+
+  <!-- Header bar -->
+  <text x="26" y="34" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#545e16" letter-spacing="0.06em">E2E EXECUTION PIPELINE</text>
+  <line x1="26" y1="45" x2="534" y2="45" stroke="#dde3c4" stroke-width="1"/>
+
+  <!-- Left column: Shiki Test Plan -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="64" width="150" height="122" rx="11" fill="#ffffff" stroke="#d5ddb7" stroke-width="1.2"/>
+    <rect x="36" y="76" width="90" height="19" rx="9.5" fill="#ebf0cf"/>
+    <text x="81" y="89" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#4f5813">Shiki Suite</text>
+    <text x="36" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#2c3317">scenario("register")</text>
+    <text x="36" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#2c3317"> .visit("/")</text>
+    <text x="36" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#2c3317"> .fill(title, "企画")</text>
+    <text x="36" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#2c3317"> .url("/#bookings")</text>
+    <text x="36" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#2c3317"> .visible(text(...))</text>
+  </g>
+
+  <!-- Arrow down from Shiki Suite to JS Build -->
+  <path d="M 99 186 L 99 208" fill="none" stroke="#6f7d1e" stroke-width="1.8" marker-end="url(#arrow-olive)"/>
+
+  <!-- Left bottom: Compiled Plan -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="214" width="150" height="80" rx="11" fill="#ffffff" stroke="#d5ddb7" stroke-width="1.2"/>
+    <rect x="36" y="226" width="96" height="19" rx="9.5" fill="#ebf0cf"/>
+    <text x="84" y="239" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#4f5813">JS Plan</text>
+    <text x="36" y="261" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#3a4220">shiki build --target js</text>
+    <text x="36" y="278" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#5b643b">Suite &#x2192; Step[] / Locator</text>
+  </g>
+
+  <!-- Arrow from JS Plan to Driver -->
+  <path d="M 174 254 C 194 254, 190 180, 208 180" fill="none" stroke="#6f7d1e" stroke-width="1.8" marker-end="url(#arrow-olive)"/>
+
+  <!-- Center card: Keiko Playwright Driver -->
+  <g filter="url(#card-shadow)">
+    <rect x="212" y="76" width="144" height="206" rx="13" fill="url(#keiko-grad)"/>
+    <rect x="219" y="83" width="130" height="192" rx="9" fill="none" stroke="#c7d66b" stroke-width="1" stroke-opacity="0.5"/>
+    <text x="284" y="109" text-anchor="middle" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="15" font-weight="700" fill="#ffffff">Keiko ドライバ</text>
+    <text x="284" y="127" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#e5efa4">Playwright + Chromium</text>
+    <line x1="230" y1="138" x2="338" y2="138" stroke="#c7d66b" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="230" y="158" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="10.2" fill="#f7fae6">• 静的配信 / --base-url</text>
+    <text x="230" y="177" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="10.2" fill="#f7fae6">• BrowserContext 分離</text>
+    <text x="230" y="196" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="10.2" fill="#f7fae6">• 完全一致ロケーター</text>
+    <text x="230" y="215" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="10.2" fill="#f7fae6">• timeout_ms 自動待機</text>
+    <rect x="228" y="232" width="112" height="28" rx="6" fill="#3b420d" fill-opacity="0.55"/>
+    <text x="284" y="250" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#dce88f">driver/cli.mjs</text>
+  </g>
+
+  <!-- Arrows from Driver to Outputs -->
+  <path d="M 356 144 C 374 144, 372 114, 388 114" fill="none" stroke="#1e7a4f" stroke-width="1.8" marker-end="url(#arrow-ok)"/>
+  <path d="M 356 212 C 374 212, 372 238, 388 238" fill="none" stroke="#b83b24" stroke-width="1.8" marker-end="url(#arrow-err)"/>
+
+  <!-- Right top: Pass Report -->
+  <g filter="url(#card-shadow)">
+    <rect x="392" y="64" width="144" height="104" rx="11" fill="#ffffff" stroke="#b7dec9" stroke-width="1.4"/>
+    <rect x="404" y="76" width="84" height="19" rx="9.5" fill="#e5f5ec"/>
+    <text x="446" y="89" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#186642">PASS (exit 0)</text>
+    <text x="404" y="112" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="11" font-weight="700" fill="#1c3b2c">検証成功レポート</text>
+    <text x="404" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#2d4c3c">PASS register</text>
+    <text x="404" y="145" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#2d4c3c">PASS isolated</text>
+    <text x="404" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#2d4c3c">2 passed, 0 failed</text>
+  </g>
+
+  <!-- Right bottom: Failure Evidence -->
+  <g filter="url(#card-shadow)">
+    <rect x="392" y="182" width="144" height="114" rx="11" fill="#ffffff" stroke="#ebc4bc" stroke-width="1.4"/>
+    <rect x="404" y="194" width="86" height="19" rx="9.5" fill="#fcebe8"/>
+    <text x="447" y="207" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#a1301b">FAIL (exit 1)</text>
+    <text x="404" y="230" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="11" font-weight="700" fill="#4f1c14">失敗証跡の自動保存</text>
+    <text x="404" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#7c2818">case-N.png (全画面)</text>
+    <text x="404" y="264" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#7c2818">case-N.json 期待/実測</text>
+    <text x="404" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#7c2818">URL・操作・エラー記録</text>
+  </g>
+
+  <!-- Bottom caption -->
+  <text x="280" y="330" text-anchor="middle" font-family="Inter, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="11.5" fill="#545e16">型安全な Shiki シナリオから実ブラウザ検証・状態分離・失敗証跡の収集までを一貫実行</text>
+</svg>
