@@ -1,0 +1,69 @@
+---
+title: Keiko 公式ガイド
+description: Shiki でブラウザ操作と期待値を記述し Playwright と Chromium で検証する E2E テストライブラリ Keiko（稽古）の公式ガイド。
+template: splash
+hero:
+  title: 'Keiko <span>稽古</span>'
+  tagline: Shiki でブラウザの操作手順と期待値を型安全に記述し、Node.js ドライバが Playwright と Chromium で実行する E2E テストライブラリです。静的ファイルの配信にも起動済み Web サーバーへの接続にも対応し、失敗時はスクリーンショットと診断 JSON を自動保存します。
+  image:
+    html: '<img src="./hero.svg" alt="Keiko の E2E テスト実行構成図" />'
+  actions:
+    - text: はじめる
+      link: ./guide/start/
+      icon: right-arrow
+    - text: API リファレンス
+      link: ./reference/api/
+      variant: secondary
+---
+
+## Shiki でブラウザ E2E シナリオを書く
+
+ロケーター・操作・期待値を Shiki のイミュータブルな値として組み立て、`keiko.suite` で静的ディレクトリと束ねるだけで実行可能な E2E スイートになります。
+
+```shiki
+import keiko
+
+pub fn suite() -> keiko.Suite {
+  let title = keiko.label("予約名")
+  let booking = keiko.scenario("register")
+    .visit("/")
+    .click(keiko.role("button", "新規予約"))
+    .fill(title, "企画会議")
+    .value(title, "企画会議")
+    .press(title, "Enter")
+    .url("/#bookings")
+    .visible(keiko.text("企画会議"))
+  keiko.suite("examples/booking/web", [booking]).unwrap()
+}
+```
+
+ドライバは `shiki build --target js` で一時的な ES モジュールを生成して `suite()` を呼び出し、シナリオごとに新しい `BrowserContext` で Chromium を実行します。画面反映の遅延は待機上限（既定 5,000 ms）まで自動で再試行されます。
+
+## 目的から探す
+
+<div class="topics">
+  <a href="./guide/start/">
+    <strong>導入とはじめの一歩</strong>
+    <small>shiki.toml への追加、Playwright と Chromium の準備、予約デモと最初のブラウザテストの実行</small>
+  </a>
+  <a href="./guide/scenarios/">
+    <strong>シナリオ設計と検証ステップ</strong>
+    <small>完全一致ロケーター、クリック・入力・キー操作・再訪問、期待値アサーションとスイート検証規則</small>
+  </a>
+  <a href="./guide/driver-and-ci/">
+    <strong>ドライバ CLI・証跡・CI 連携</strong>
+    <small>--base-url・--suite・--output・--headed、失敗時の JSON と PNG 証跡、GitHub Actions での運用</small>
+  </a>
+  <a href="./reference/api/">
+    <strong>API・CLI リファレンス</strong>
+    <small>src/lib.shiki の全公開型・関数・メソッド、driver/cli.mjs のオプション、JS API と証跡スキーマ</small>
+  </a>
+</div>
+
+## 関連するガイド
+
+- [Shiki のガイド](https://ks250206.github.io/shiki-lang/)：Shiki 言語の文法、型システム、`shiki build --target js` と `shiki test`
+- [Miyabi](https://ks250206.github.io/miyabi/)：Shiki で Web UI を構築するリアクティブ UI ライブラリ（ビルド済み `dist/` を Keiko で検証）
+- [Iroha](https://ks250206.github.io/iroha/)：アクセシブルなフォームやダイアログを提供する UI 部品集（ロール・ラベルによる E2E 検証と好相性）
+- [Michi](https://ks250206.github.io/michi/)：Shiki 製 HTTP サーバーのルーティング（起動済みサーバーに対して `--base-url` で E2E 検証）
+- [Akashi](https://ks250206.github.io/akashi/)：Shiki 向けテストユーティリティ・検証支援ライブラリ
