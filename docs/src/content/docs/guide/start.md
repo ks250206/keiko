@@ -10,7 +10,7 @@ description: Keiko の環境構築、shiki.toml への追加、同梱の予約�
 - **状態分離と失敗証跡**：シナリオごとに新しい `BrowserContext` を作成して Cookie や `localStorage` を分離し、失敗時は全画面スクリーンショット（`.png`）と診断レポート（`.json`）を自動で残します。
 
 :::note
-Keiko は **Shiki CLI v0.14.1**（Edition 2026）、**Node.js 24**、**npm**、**Chromium** で動作確認されています。検証スクリプトは Bash を使用し、開発・実行とも Python は不要です。
+Keiko は **Shiki CLI v0.15.2**（Edition 2026）、**Node.js 24**、**npm**、**Chromium** で動作確認されています。検証スクリプトは Bash を使用し、開発・実行とも Python は不要です。
 :::
 
 ## Keiko リポジトリの準備とデモ実行
